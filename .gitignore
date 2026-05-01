@@ -1,0 +1,84 @@
+# =========================
+# Build outputs
+# =========================
+target/
+build/
+out/
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# =========================
+# Maven / Gradle
+# =========================
+.mvn/wrapper/maven-wrapper.jar
+.gradle/
+
+# =========================
+# Logs
+# =========================
+*.log
+logs/
+
+# =========================
+# OS files
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# IDEs
+# =========================
+
+## IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+
+## Eclipse / STS
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
+
+## VS Code
+.vscode/
+
+## NetBeans
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# =========================
+# Environment & Secrets 🔐
+# =========================
+
+# Ignore real configs
+src/main/resources/application.yml
+src/main/resources/application-dev.yml
+src/main/resources/application-prod.yml
+src/main/resources/application-local.yml
+src/main/resources/application.properties
+
+# Allow safe template
+!src/main/resources/application-example.yml
+
+# Env files
+.env
+.env.*
+
+# =========================
+# Docker
+# =========================
+docker-compose.override.yml
+
+# =========================
+# Misc
+# =========================
+*.swp
+*.swo
