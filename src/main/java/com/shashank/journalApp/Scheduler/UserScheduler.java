@@ -23,43 +23,65 @@ public class UserScheduler {
 
     @Autowired
     private EmailService emailService;
+
     @Autowired
     private UserRepositoryImpl userRepository;
+
     @Autowired
     private SentimentalAnalysisService sentimentalAnalysisService;
+
     @Autowired
     private AppCache appCache;
 
-    @Scheduled(cron="0 0 9 ? * SUN *")
-    public void fetchUsersAndSendMail(){
+    @Scheduled(cron = "0 0 9 ? * SUN")
+    public void fetchUsersAndSendMail() {
+
         List<User> users = userRepository.findUserForSA();
-        for(User user:users){
-            List<JournalEntry> journalEntries=user.getJournalEntries();
-            List<Sentiment> sentiments = journalEntries.stream().
-                    filter(x -> x.getDate().isAfter(LocalDateTime.now().minus(7, ChronoUnit.DAYS))).map(x->x.getSentiment()).collect(Collectors.toList());
 
-            Map<Sentiment,Integer> sentimentCounts=new HashMap<>();
-            for(Sentiment sentiment:sentiments){
-                if(sentiment!=null){
-                    sentimentCounts.put(sentiment,sentimentCounts.getOrDefault(sentiment,0)+1);
+        LocalDateTime sevenDaysAgo = LocalDateTime.now().minusDays(7);
+
+        for(User user : users){
+
+            List<JournalEntry> journalEntries = user.getJournalEntries();
+
+            List<Sentiment> sentiments = journalEntries.stream()
+                    .filter(x -> x.getDate()!=null &&
+                            x.getDate().isAfter(sevenDaysAgo))
+                    .map(JournalEntry::getSentiment)
+                    .filter(x -> x != null)
+                    .collect(Collectors.toList());
+
+            Map<Sentiment,Integer> sentimentCounts = new HashMap<>();
+
+            for(Sentiment sentiment : sentiments){
+                sentimentCounts.put(
+                        sentiment,
+                        sentimentCounts.getOrDefault(sentiment,0)+1
+                );
+            }
+
+            Sentiment mostFrequentSentiment = null;
+            int maxCount = 0;
+
+            for(Map.Entry<Sentiment,Integer> entry : sentimentCounts.entrySet()){
+
+                if(entry.getValue() > maxCount){
+                    maxCount = entry.getValue();
+                    mostFrequentSentiment = entry.getKey();
                 }
             }
-            Sentiment mostFrequentSentiment=null;
-            int maxCount=0;
-            for(Map.Entry<Sentiment,Integer> entry:sentimentCounts.entrySet()){
-                if(entry.getValue()>maxCount){
-                    maxCount=entry.getValue();
-                    mostFrequentSentiment=entry.getKey();
-                }
-            }
-            if(mostFrequentSentiment!=null){
-                emailService.mailSender(user.getEmail(),"Sentiment for last 7 days",mostFrequentSentiment.toString());
-            }
 
+            if(mostFrequentSentiment != null){
+                emailService.mailSender(
+                        user.getEmail(),
+                        "Sentiment for last 7 days",
+                        mostFrequentSentiment.toString()
+                );
+            }
         }
     }
 
-    @Scheduled(cron="0 0 9 ? * SUN *")
+    @Scheduled(cron = "0 5 9 ? * SUN")
     public void clearAppCache(){
         appCache.init();
     }
